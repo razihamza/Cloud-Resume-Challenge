@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The tests only need to read the code. Nothing here can write to the repo.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      # sam validate wants a region. This is a setting, not a secret.
+      AWS_DEFAULT_REGION: ap-south-2
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13" # change to match the Runtime line in template.yaml
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install test dependencies
+        run: pip install -r backend/requirements-dev.txt
+
+      - name: Run unit tests
+        working-directory: backend
+        run: python -m pytest -v
+
+      - name: Lint the SAM template
+        working-directory: backend
+        run: sam validate --lint
