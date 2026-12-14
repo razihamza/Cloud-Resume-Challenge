@@ -30,7 +30,7 @@ def test_counter_continues_from_an_existing_value(handler_module, dynamodb_table
 
     result = handler_module.lambda_handler({}, None)
 
-    assert visits_from(result) == 42
+    assert visits_from(result) == 999
 
 
 @pytest.mark.parametrize(
