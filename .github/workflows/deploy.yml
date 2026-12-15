@@ -1,0 +1,82 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  # Job 1: run the same checks as CI. If this fails, job 2 never starts.
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      AWS_DEFAULT_REGION: ap-south-2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Run unit tests
+        working-directory: backend
+        run: python -m pytest -v
+      - name: Lint the SAM template
+        working-directory: backend
+        run: sam validate --lint
+
+  # Job 2: log in to AWS with the temporary OIDC key, then deploy.
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write # lets GitHub issue the signed token for OIDC
+      contents: read
+    env:
+      AWS_REGION: ap-south-2
+      SITE_BUCKET: razi-resume-site-038277652931-ap-south-2-an
+      DISTRIBUTION_ID: ECS28V42CYX8W
+      SITE_URL: https://dxvjp1p2avy3e.cloudfront.net
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Log in to AWS (temporary credentials, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::038277652931:role/github-actions-deploy
+          aws-region: ap-south-2
+
+      - name: Build the backend
+        working-directory: backend
+        run: sam build
+
+      - name: Deploy the backend
+        working-directory: backend
+        run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
+
+      - name: Upload the website files
+        run: aws s3 sync frontend/ "s3://$SITE_BUCKET/" --delete --cache-control "max-age=60"
+
+      - name: Refresh the CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+
+      - name: Smoke test
+        run: |
+          API_URL=$(aws cloudformation describe-stacks \
+            --stack-name cloud-resume-backend \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" \
+            --output text)
+          echo "Checking the website..."
+          curl --fail --silent --show-error --output /dev/null "$SITE_URL"
+          echo "Checking the API (this counts as one visit)..."
+          curl --fail --silent --show-error --request POST "$API_URL"
