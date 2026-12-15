@@ -1,0 +1,110 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFormationOwnStacks",
+      "Effect": "Allow",
+      "Action": "cloudformation:*",
+      "Resource": [
+        "arn:aws:cloudformation:ap-south-2:038277652931:stack/cloud-resume-backend/*",
+        "arn:aws:cloudformation:ap-south-2:038277652931:stack/aws-sam-cli-managed-default/*"
+      ]
+    },
+    {
+      "Sid": "CloudFormationSamTransform",
+      "Effect": "Allow",
+      "Action": "cloudformation:CreateChangeSet",
+      "Resource": "arn:aws:cloudformation:ap-south-2:aws:transform/Serverless-2016-10-31"
+    },
+    {
+      "Sid": "CloudFormationReadOnlyChecks",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:GetTemplateSummary",
+        "cloudformation:ValidateTemplate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SamUploadBucket",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*",
+        "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*/*"
+      ]
+    },
+    {
+      "Sid": "WebsiteBucketList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::razi-resume-site-038277652931-ap-south-2-an"
+    },
+    {
+      "Sid": "WebsiteBucketFiles",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::razi-resume-site-038277652931-ap-south-2-an/*"
+    },
+    {
+      "Sid": "RefreshCloudFrontCache",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateInvalidation",
+      "Resource": "arn:aws:cloudfront::038277652931:distribution/ECS28V42CYX8W"
+    },
+    {
+      "Sid": "StackLambda",
+      "Effect": "Allow",
+      "Action": "lambda:*",
+      "Resource": "arn:aws:lambda:ap-south-2:038277652931:function:cloud-resume-backend-*"
+    },
+    {
+      "Sid": "StackApiGateway",
+      "Effect": "Allow",
+      "Action": "apigateway:*",
+      "Resource": [
+        "arn:aws:apigateway:ap-south-2::/apis",
+        "arn:aws:apigateway:ap-south-2::/apis/*",
+        "arn:aws:apigateway:ap-south-2::/tags/*"
+      ]
+    },
+    {
+      "Sid": "StackDynamoDb",
+      "Effect": "Allow",
+      "Action": "dynamodb:*",
+      "Resource": "arn:aws:dynamodb:ap-south-2:038277652931:table/cloud-resume-backend-*"
+    },
+    {
+      "Sid": "StackLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:*",
+      "Resource": [
+        "arn:aws:logs:ap-south-2:038277652931:log-group:/aws/lambda/cloud-resume-backend-*",
+        "arn:aws:logs:ap-south-2:038277652931:log-group:/aws/lambda/cloud-resume-backend-*:*"
+      ]
+    },
+    {
+      "Sid": "StackLambdaRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:GetRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::038277652931:role/cloud-resume-backend-*"
+    }
+  ]
+}
